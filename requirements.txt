@@ -1,0 +1,3 @@
+dbt-core>=1.12,<2
+dbt-metricflow[dbt-duckdb]
+mcp>=2,<3

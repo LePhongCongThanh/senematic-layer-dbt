@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+
+# dbt tự sinh
+target/
+logs/
+dbt_packages/
+.user.yml
+*.duckdb
+*.duckdb.wal
+
+# Thông tin nhạy cảm
+.env
+
+# macOS
+.DS_Store

@@ -1,0 +1,63 @@
+models:
+  - name: time_spine
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
+
+  - name: fct_orders
+    semantic_model:
+      enabled: true
+    agg_time_dimension: order_date
+    columns:
+      - name: order_id
+        entity: {type: primary, name: order}
+      - name: customer_id
+        entity: {type: foreign, name: customer}
+      - name: order_date
+        granularity: day
+        dimension: {type: time}
+      - name: country
+        dimension: {type: categorical}
+      - name: status
+        dimension: {type: categorical}
+    metrics:
+      - name: revenue
+        type: simple
+        label: Revenue
+        description: Doanh thu từ đơn thành công, chưa trừ hoàn tiền.
+        agg: sum
+        expr: amount
+        filter: "{{ Dimension('order__status') }} = 'SUCCESS'"
+      - name: successful_orders
+        type: simple
+        label: Successful Orders
+        description: Số đơn thành công.
+        agg: count_distinct
+        expr: order_id
+        filter: "{{ Dimension('order__status') }} = 'SUCCESS'"
+      - name: paying_customers
+        type: simple
+        label: Paying Customers
+        description: Số khách có ít nhất một đơn thành công.
+        agg: count_distinct
+        expr: customer_id
+        filter: "{{ Dimension('order__status') }} = 'SUCCESS'"
+
+  - name: dim_customers
+    semantic_model:
+      enabled: true
+    columns:
+      - name: customer_id
+        entity: {type: primary, name: customer}
+      - name: gender
+        dimension: {type: categorical}
+
+metrics:
+  - name: aov
+    type: ratio
+    label: AOV
+    description: Giá trị trung bình mỗi đơn thành công.
+    numerator: revenue
+    denominator: successful_orders
